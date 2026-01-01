@@ -1,0 +1,108 @@
+#include<bits/stdc++.h>
+
+using namespace std;
+using Grid = vector<vector<int>>;
+
+void swapNumbers(Grid& g, int a, int b) {
+    for (auto& row : g) {
+        for (int& x : row) {
+            if (x == a) x = b;
+            else if (x == b) x = a;
+        }
+    }
+}
+void swapRows(Grid& g, int r1, int r2) {
+    swap(g[r1 - 1], g[r2 - 1]);
+}
+void swapCols(Grid& g, int c1, int c2) {
+    for (int i = 0; i < 9; i++)
+        swap(g[i][c1 - 1], g[i][c2 - 1]);
+}
+void rotate180(Grid& g) {
+    reverse(g.begin(), g.end());
+    for (auto& row : g)
+        reverse(row.begin(), row.end());
+}
+void rotate90(Grid& g) {
+    Grid temp(9, vector<int>(9));
+    for (int i = 0; i < 9; i++)
+        for (int j = 0; j < 9; j++)
+            temp[j][8 - i] = g[i][j];
+    g = temp;
+}
+void swapColumnBlocks(Grid& g) {
+    for (int i = 0; i < 9; i++)
+        for (int j = 0; j < 3; j++)
+            swap(g[i][j], g[i][j + 3]);
+}
+void swapRowBlocks(Grid& g) {
+    for (int i = 0; i < 3; i++)
+        swap(g[i], g[i + 3]);
+}
+
+
+void writeInFile(const Grid& g, bool append) {
+    ofstream file;
+    if (append)
+        file.open("seedSudokus.txt", ios::app);
+    else
+        file.open("seedSudokus.txt", ios::trunc);
+
+    for (int i = 0; i < 9; i++) {
+        for (int j = 0; j < 9; j++) {
+            file << g[i][j];
+            if (j < 8) file << ",";
+        }
+        file << "\n";
+    }
+    file << "\n";
+    file.close();
+}
+
+int main()
+{
+    Grid source={
+        {2, 3, 7, 1, 4, 9, 8, 6, 5 },
+        {1, 4, 5, 2, 6, 8, 3, 7, 9 },
+        {6, 8, 9, 3, 5, 7, 1, 2, 4 },
+        {3, 1, 2, 4, 7, 5, 6, 9, 8 },
+        {4, 5, 6, 8, 9, 1, 2, 3, 7 },
+        {7, 9, 8, 6, 2, 3, 4, 5, 1 },
+        {5, 2, 1, 7, 3, 4, 9, 8, 6 },
+        {8, 7, 3, 9, 1, 6, 5, 4, 2 },
+        {9, 6, 4, 5, 8, 2, 7, 1, 3 }
+    };
+    //this one is overwrite (to create a new seed)
+    writeInFile(source, false);
+
+    swapNumbers(source, 1, 7);
+    writeInFile(source, true);
+
+    swapRows(source, 1, 3);
+    writeInFile(source, true);
+
+    rotate180(source);
+    writeInFile(source, true);
+
+    swapCols(source, 4, 6);
+    writeInFile(source, true);
+
+    swapCols(source, 1, 2);
+    writeInFile(source, true);
+
+    swapColumnBlocks(source);
+    writeInFile(source, true);
+
+    swapNumbers(source, 6, 4);
+    writeInFile(source, true);
+
+    swapRowBlocks(source);
+    writeInFile(source, true);
+
+    rotate90(source);
+    writeInFile(source, true);
+
+    swapCols(source, 4, 5);
+    writeInFile(source, true);
+
+}
