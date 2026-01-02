@@ -3,6 +3,7 @@
 using namespace std;
 using Grid = vector<vector<int>>;
 
+//transformation functions start here
 void swapNumbers(Grid& g, int a, int b) {
     for (auto& row : g) {
         for (int& x : row) {
@@ -39,14 +40,14 @@ void swapRowBlocks(Grid& g) {
     for (int i = 0; i < 3; i++)
         swap(g[i], g[i + 3]);
 }
-
+//transformation functions end here
 
 void writeInFile(const Grid& g, bool append) {
     ofstream file;
     if (append)
-        file.open("seedSudokus.txt", ios::app);
+        file.open("solvedSudokus.txt", ios::app);
     else
-        file.open("seedSudokus.txt", ios::trunc);
+        file.open("solvedSudokus.txt", ios::trunc);
 
     for (int i = 0; i < 9; i++) {
         for (int j = 0; j < 9; j++) {
@@ -59,19 +60,8 @@ void writeInFile(const Grid& g, bool append) {
     file.close();
 }
 
-int main()
+void saveTransformations(Grid &source)
 {
-    Grid source={
-        {2, 3, 7, 1, 4, 9, 8, 6, 5 },
-        {1, 4, 5, 2, 6, 8, 3, 7, 9 },
-        {6, 8, 9, 3, 5, 7, 1, 2, 4 },
-        {3, 1, 2, 4, 7, 5, 6, 9, 8 },
-        {4, 5, 6, 8, 9, 1, 2, 3, 7 },
-        {7, 9, 8, 6, 2, 3, 4, 5, 1 },
-        {5, 2, 1, 7, 3, 4, 9, 8, 6 },
-        {8, 7, 3, 9, 1, 6, 5, 4, 2 },
-        {9, 6, 4, 5, 8, 2, 7, 1, 3 }
-    };
     //this one is overwrite (to create a new seed)
     writeInFile(source, false);
 
@@ -104,5 +94,57 @@ int main()
 
     swapCols(source, 4, 5);
     writeInFile(source, true);
+}
 
+void loadAndCreate(Grid &A)
+{
+    ifstream file("seedSudoku.txt");
+    if(!file)
+    {
+        cerr<<"Error opening file\n";
+        return;
+    }
+
+    string line;
+    while(1)
+    {
+        A.clear();
+        while(getline(file,line) && line.empty()) {}
+
+        if(!file)
+        {
+            break;  //this is for EOF
+        }
+
+        for(int i=0; i<9; i++)
+        {
+            vector<int> row;
+            stringstream ss(line);
+
+            string token;
+            while(getline(ss,token,','))
+            {
+                row.push_back(stoi(token));
+            }
+
+            if(row.size()!=9)
+            {
+                cerr<<"Invalid row size"<<"\n";
+                return;
+            }
+            A.push_back(row);
+
+            if(i<8)
+            getline(file,line);
+        }
+        saveTransformations(source);
+    }
+}
+
+
+int main()
+{
+    Grid source;
+
+    loadAndCreate(source);
 }
