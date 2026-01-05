@@ -1,7 +1,24 @@
 #include<bits/stdc++.h>
-
 using namespace std;
 using Grid = vector<vector<int>>;
+
+void writeInFile(const Grid& g, bool append, string tofile) {
+    ofstream file;
+    if (append)
+        file.open(tofile, ios::app);
+    else
+        file.open(tofile, ios::trunc);
+
+    for (int i = 0; i < 9; i++) {
+        for (int j = 0; j < 9; j++) {
+            file << g[i][j];
+            if (j < 8) file << ",";
+        }
+        file << "\n";
+    }
+    file << "\n";
+    file.close();
+}
 
 //transformation functions start here
 void swapNumbers(Grid& g, int a, int b) {
@@ -42,63 +59,44 @@ void swapRowBlocks(Grid& g) {
 }
 //transformation functions end here
 
-void writeInFile(const Grid& g, bool append) {
-    ofstream file;
-    if (append)
-        file.open("solvedSudokus.txt", ios::app);
-    else
-        file.open("solvedSudokus.txt", ios::trunc);
-
-    for (int i = 0; i < 9; i++) {
-        for (int j = 0; j < 9; j++) {
-            file << g[i][j];
-            if (j < 8) file << ",";
-        }
-        file << "\n";
-    }
-    file << "\n";
-    file.close();
-}
-
-void saveTransformations(Grid &source)
+void saveTransformations(Grid &source, string tofile)
 {
-    //this one is overwrite (to create a new seed)
-    writeInFile(source, false);
+    writeInFile(source, true, tofile);
 
     swapNumbers(source, 1, 7);
-    writeInFile(source, true);
+    writeInFile(source, true, tofile);
 
     swapRows(source, 1, 3);
-    writeInFile(source, true);
+    writeInFile(source, true, tofile);
 
     rotate180(source);
-    writeInFile(source, true);
+    writeInFile(source, true, tofile);
 
     swapCols(source, 4, 6);
-    writeInFile(source, true);
+    writeInFile(source, true, tofile);
 
     swapCols(source, 1, 2);
-    writeInFile(source, true);
+    writeInFile(source, true, tofile);
 
     swapColumnBlocks(source);
-    writeInFile(source, true);
+    writeInFile(source, true, tofile);
 
     swapNumbers(source, 6, 4);
-    writeInFile(source, true);
+    writeInFile(source, true, tofile);
 
     swapRowBlocks(source);
-    writeInFile(source, true);
+    writeInFile(source, true, tofile);
 
     rotate90(source);
-    writeInFile(source, true);
+    writeInFile(source, true, tofile);
 
     swapCols(source, 4, 5);
-    writeInFile(source, true);
+    writeInFile(source, true, tofile);
 }
 
-void loadAndCreate(Grid &A)
+void loadAndCreateSolved(Grid &A, string fromfile, string tofile)
 {
-    ifstream file("seedSudoku.txt");
+    ifstream file(fromfile);
     if(!file)
     {
         cerr<<"Error opening file\n";
@@ -137,7 +135,7 @@ void loadAndCreate(Grid &A)
             if(i<8)
             getline(file,line);
         }
-        saveTransformations(source);
+        saveTransformations(A,tofile);
     }
 }
 
@@ -146,5 +144,10 @@ int main()
 {
     Grid source;
 
-    loadAndCreate(source);
+    //to clear the file content initially
+    ofstream ofs;
+    ofs.open("solvedSudokus.txt", ofstream::out | ofstream::trunc);
+    ofs.close();
+
+    loadAndCreateSolved(source, "seedSudoku.txt", "solvedSudokus.txt");
 }
